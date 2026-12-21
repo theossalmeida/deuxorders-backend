@@ -11,6 +11,7 @@ namespace DeuxERP.Domain.Models
         DateTime DeliveryDate,
         OrderStatus Status,
         string ProductName,
+        string? ProductSize,
         int Quantity,
         int PaidUnitPrice,
         long TotalPaid

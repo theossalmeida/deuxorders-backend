@@ -257,6 +257,7 @@ namespace DeuxERP.Infrastructure.Repositories
                         o.DeliveryDate,
                         o.Status,
                         i.Product.Name,
+                        i.Product.Size,
                         i.Quantity,
                         i.PaidUnitPrice,
                         i.TotalPaid
@@ -280,6 +281,7 @@ namespace DeuxERP.Infrastructure.Repositories
                         o.DeliveryDate,
                         o.Status,
                         i.Product.Name,
+                        i.Product.Size,
                         i.Quantity,
                         i.PaidUnitPrice,
                         i.TotalPaid

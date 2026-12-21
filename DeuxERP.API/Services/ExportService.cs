@@ -12,7 +12,7 @@ namespace DeuxERP.API.Services
         public byte[] GenerateCsv(IEnumerable<OrderExportRow> rows)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("OrderId,Cliente,Data de Entrega,Status,Produto,Quantidade,Valor Unitário Pago,Total Pago");
+            sb.AppendLine("OrderId,Cliente,Data de Entrega,Status,Produto,Tamanho,Quantidade,Valor Unitário Pago,Total Pago");
 
             foreach (var row in rows)
             {
@@ -22,6 +22,7 @@ namespace DeuxERP.API.Services
                     row.DeliveryDate.ToString("dd/MM/yyyy"),
                     StatusToString(row.Status),
                     Escape(row.ProductName),
+                    Escape(row.ProductSize ?? string.Empty),
                     row.Quantity,
                     FormatCents(row.PaidUnitPrice),
                     FormatCents(row.TotalPaid)
@@ -34,7 +35,7 @@ namespace DeuxERP.API.Services
         public async Task WriteCsvAsync(IAsyncEnumerable<OrderExportRow> rows, Stream output, CancellationToken ct = default)
         {
             await using var writer = new StreamWriter(output, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), leaveOpen: true);
-            await writer.WriteLineAsync("OrderId,Cliente,Data de Entrega,Status,Produto,Quantidade,Valor Unitário Pago,Total Pago");
+            await writer.WriteLineAsync("OrderId,Cliente,Data de Entrega,Status,Produto,Tamanho,Quantidade,Valor Unitário Pago,Total Pago");
 
             await foreach (var row in rows.WithCancellation(ct))
             {
@@ -44,6 +45,7 @@ namespace DeuxERP.API.Services
                     row.DeliveryDate.ToString("dd/MM/yyyy"),
                     StatusToString(row.Status),
                     Escape(row.ProductName),
+                    Escape(row.ProductSize ?? string.Empty),
                     row.Quantity,
                     FormatCents(row.PaidUnitPrice),
                     FormatCents(row.TotalPaid)
@@ -56,7 +58,7 @@ namespace DeuxERP.API.Services
         public byte[] GeneratePdf(IEnumerable<OrderExportRow> rows)
         {
             var rowList = rows.ToList();
-            var headers = new[] { "Order ID", "Cliente", "Entrega", "Status", "Produto", "Qtd", "Vlr Unit.", "Total" };
+            var headers = new[] { "Order ID", "Cliente", "Entrega", "Status", "Produto", "Tamanho", "Qtd", "Vlr Unit.", "Total" };
 
             return Document.Create(container =>
             {
@@ -80,6 +82,7 @@ namespace DeuxERP.API.Services
                             cols.RelativeColumn(2);
                             cols.RelativeColumn(2);
                             cols.RelativeColumn(3);
+                            cols.RelativeColumn(1);
                             cols.RelativeColumn(1);
                             cols.RelativeColumn(2);
                             cols.RelativeColumn(2);
@@ -106,6 +109,7 @@ namespace DeuxERP.API.Services
                             table.Cell().Background(bg).Padding(4).Text(row.DeliveryDate.ToString("dd/MM/yyyy"));
                             table.Cell().Background(bg).Padding(4).Text(StatusToString(row.Status));
                             table.Cell().Background(bg).Padding(4).Text(row.ProductName);
+                            table.Cell().Background(bg).Padding(4).Text(row.ProductSize ?? string.Empty);
                             table.Cell().Background(bg).Padding(4).Text(row.Quantity.ToString());
                             table.Cell().Background(bg).Padding(4).Text(FormatCents(row.PaidUnitPrice));
                             table.Cell().Background(bg).Padding(4).Text(FormatCents(row.TotalPaid));
