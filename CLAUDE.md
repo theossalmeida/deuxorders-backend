@@ -172,3 +172,7 @@ The `dotnet ef` CLI is blocked by WDAC on this machine. **Always write migration
 ## Environment / Auth Mode
 
 A `.env` file at the repo root sets `RUN_MODE=DEV|PROD`. In `DEV` mode, authentication is relaxed and OpenAPI/Swagger is enabled. Secrets (JWT secret, connection string, R2 keys) must be in environment variables — never in `appsettings.json`.
+
+## Workflow
+
+At the end of every feature or task: commit, push to `main`, and confirm the CI pipeline (tests + Fly.io deploy) succeeds, keeping the repository and production aligned.
